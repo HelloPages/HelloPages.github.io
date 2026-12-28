@@ -10,6 +10,26 @@
   "still": "01.webp"
  },
  {
+  "id": "02",
+  "title": "櫻風來信",
+  "fx": "petals",
+  "bytes": 13498311,
+  "video": "02.mp4",
+  "poster": "02.jpg",
+  "preview": "02-phone.mp4",
+  "still": "02.webp"
+ },
+ {
+  "id": "03",
+  "title": "星弦夜奏",
+  "fx": "stars",
+  "bytes": 7418538,
+  "video": "03.mp4",
+  "poster": "03.jpg",
+  "preview": "03-phone.mp4",
+  "still": "03.webp"
+ },
+ {
   "id": "06",
   "title": "星苔燈徑",
   "fx": "fireflies",
@@ -98,5 +118,15 @@
   "poster": "26.jpg",
   "preview": "26-phone.mp4",
   "still": "26.webp"
+ },
+ {
+  "id": "32",
+  "title": "花雨拾音",
+  "fx": "petals",
+  "bytes": 11807960,
+  "video": "32.mp4",
+  "poster": "32.jpg",
+  "preview": "32-phone.mp4",
+  "still": "32.webp"
  }
 ]

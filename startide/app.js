@@ -354,7 +354,7 @@ async function downloadLegacyMotion(item,button){
     const settings={
       zoom:100,dx:0,dy:0,detail:original.settings?.detail??40,softness:original.settings?.softness??67,
       strength:original.settings?.strength??84,zones:structuredClone(original.settings?.zones||[]),
-      face:original.settings?.face||original.face||null,water:original.settings?.water||original.water||null,
+      face:original.settings?.face||null,water:original.settings?.water||null,
       effect:original.settings?.effect||original.originalEffect||original.effect||'none',width,height
     };
     const canvas=document.createElement('canvas');
