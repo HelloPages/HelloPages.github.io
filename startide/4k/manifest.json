@@ -130,6 +130,76 @@
   "still": "13.webp"
  },
  {
+  "id": "14",
+  "title": "雨庭聽竹",
+  "fx": "rain",
+  "bytes": 19771482,
+  "video": "14.mp4",
+  "poster": "14.jpg",
+  "preview": "14-phone.mp4",
+  "still": "14.webp"
+ },
+ {
+  "id": "15",
+  "title": "燼海孤塔",
+  "fx": "embers",
+  "bytes": 15956283,
+  "video": "15.mp4",
+  "poster": "15.jpg",
+  "preview": "15-phone.mp4",
+  "still": "15.webp"
+ },
+ {
+  "id": "21",
+  "title": "花潮古園",
+  "fx": "petals",
+  "bytes": 15272130,
+  "video": "21.mp4",
+  "poster": "21.jpg",
+  "preview": "21-phone.mp4",
+  "still": "21.webp"
+ },
+ {
+  "id": "22",
+  "title": "櫻舟晚渡",
+  "fx": "petals",
+  "bytes": 15539245,
+  "video": "22.mp4",
+  "poster": "22.jpg",
+  "preview": "22-phone.mp4",
+  "still": "22.webp"
+ },
+ {
+  "id": "23",
+  "title": "霧嶺石階",
+  "fx": "mist",
+  "bytes": 11990382,
+  "video": "23.mp4",
+  "poster": "23.jpg",
+  "preview": "23-phone.mp4",
+  "still": "23.webp"
+ },
+ {
+  "id": "24",
+  "title": "螢河藥圃",
+  "fx": "fireflies",
+  "bytes": 11599537,
+  "video": "24.mp4",
+  "poster": "24.jpg",
+  "preview": "24-phone.mp4",
+  "still": "24.webp"
+ },
+ {
+  "id": "25",
+  "title": "雨幕電車",
+  "fx": "rain",
+  "bytes": 19729737,
+  "video": "25.mp4",
+  "poster": "25.jpg",
+  "preview": "25-phone.mp4",
+  "still": "25.webp"
+ },
+ {
   "id": "26",
   "title": "餘燼玫瑰",
   "fx": "embers",
@@ -138,6 +208,36 @@
   "poster": "26.jpg",
   "preview": "26-phone.mp4",
   "still": "26.webp"
+ },
+ {
+  "id": "27",
+  "title": "湖光蘆影",
+  "fx": "water",
+  "bytes": 15783394,
+  "video": "27.mp4",
+  "poster": "27.jpg",
+  "preview": "27-phone.mp4",
+  "still": "27.webp"
+ },
+ {
+  "id": "28",
+  "title": "星火天台",
+  "fx": "stars",
+  "bytes": 7278225,
+  "video": "28.mp4",
+  "poster": "28.jpg",
+  "preview": "28-phone.mp4",
+  "still": "28.webp"
+ },
+ {
+  "id": "29",
+  "title": "海底珊瑚宮",
+  "fx": "underwater",
+  "bytes": 16131401,
+  "video": "29.mp4",
+  "poster": "29.jpg",
+  "preview": "29-phone.mp4",
+  "still": "29.webp"
  },
  {
   "id": "32",
