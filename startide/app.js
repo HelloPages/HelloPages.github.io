@@ -387,7 +387,10 @@ async function start(){
  for(const e of items){e.src=asset(e.src);e.thumb=asset(e.thumb)}
  const rank=id=>featuredOrder.includes(id)?featuredOrder.indexOf(id):200+id;
  data=items.sort((a,b)=>rank(a.id)-rank(b.id));
- go('home');featureAt(0);
+ // A slow catalog must not reset a tab or search the visitor has already selected.
+ if(section==='home'&&filter==='全部'&&$('searchBox').hidden)go('home');
+ else cards();
+ featureAt(0);
  readWorks().then(cards).catch(()=>{});
  config=standalone?{owner:false,byok:true}:await fetch('/api/config').then(r=>r.json()).catch(()=>({owner:false,byok:false}));
  options($('auth'),{...(config.owner?{owner:'站主額度'}:{}),...(config.byok?{personal:'自己的OpenAI金鑰'}:{})});auth()
