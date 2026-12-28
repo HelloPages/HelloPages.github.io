@@ -33,8 +33,8 @@ export function toImage(r,b){
 }
 export function geometry(item,s,w,h){
  const crop=normalizedCrop(item,s,w,h);
- const face=project(s.face||rect(item.face),crop);
- const water=project(s.water||rect(item.water),crop);
+ const face=project(Array.isArray(s.face)?rect(s.face):s.face||rect(item.face),crop);
+ const water=project(Array.isArray(s.water)?rect(s.water):s.water||rect(item.water),crop);
  const protect=[face,...s.zones].filter(Boolean);
  return {crop,face,water,protect};
 }
@@ -64,12 +64,33 @@ function enhance(g,w,h,amount){
  }
  g.putImageData(pixels,0,0);
 }
-function reserve(g,w,h,zones,s){
+// Knock the face out of the artwork-softening mask before applying it.
+// The inner cutout is fully opaque and includes every pixel in the face box.
+// The feather only extends outwards. Keep the original effect exclusions.
+function protectFace(m,face,w,h){
+ const x=Math.floor(face.x*w),y=Math.floor(face.y*h);
+ const right=Math.ceil((face.x+face.w)*w),bottom=Math.ceil((face.y+face.h)*h);
+ const pad=Math.max(2,Math.round(min(w,h)*.022));
+ m.save();
+ m.globalCompositeOperation='destination-out';
+ m.fillStyle='#000';
+ m.filter='blur('+Math.max(1,Math.round(pad*.56))+'px)';
+ m.fillRect(x-pad,y-pad,right-x+pad*2,bottom-y+pad*2);
+ m.filter='none';
+ m.fillRect(x-1,y-1,right-x+2,bottom-y+2);
+ m.restore();
+}
+function reserve(g,w,h,zones,s,face){
  if(!zones.length||s.softness===0)return;
  const temp=make(),mask=make(),k=s.softness/100;
  temp.width=mask.width=w;temp.height=mask.height=h;
  const m=mask.getContext('2d'),t=temp.getContext('2d');
- for(const r of zones)feather(m,r,w,h,min(1,k*1.5));
+ for(const r of zones){
+   const overlap=face&&intersect(r,face);
+   if(overlap&&overlap.w*overlap.h>=.8*r.w*r.h)continue;
+   feather(m,r,w,h,min(1,k*1.5));
+ }
+ if(face)protectFace(m,face,w,h);
  const margin=Math.ceil(min(w,h)*.05);
  t.filter='blur('+Math.max(2,Math.round(margin*.42*k))+'px)';
  t.drawImage(g.canvas,-margin,-margin,w+margin*2,h+margin*2);
@@ -93,7 +114,7 @@ export function createScene(canvas){
    }
    g.drawImage(img,x,y,bw,bh);
    if(quality)enhance(g,w,h,s.detail/85);
-   reserve(g,w,h,s.zones,s);
+   reserve(g,w,h,s.zones,s,geo.face);
    if(s.effect==='koi')prepareKoi().catch(()=>{});
    return geo;
  }

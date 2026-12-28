@@ -45,6 +45,15 @@ export function mountGallery(root,{items,openEditor,downloadMotion,openHelp,open
  }
  function card(o){
    const c=el('article','ug-card'),art=button('','ug-art',()=>preview(o)),img=el('img');
+   const w=o.original?.width || 2160,h=o.original?.height || (Number(o.id.slice(2))>=31?4380:3840);
+   c.classList.toggle('ug-landscape',w>h);
+   art.style.aspectRatio=w+' / '+h;
+   img.width=w;img.height=h;
+   img.addEventListener('load',()=>{
+     if(!img.naturalWidth)return;
+     art.style.aspectRatio=img.naturalWidth+' / '+img.naturalHeight;
+     c.classList.toggle('ug-landscape',img.naturalWidth>img.naturalHeight);
+   },{once:true});
    art.setAttribute('aria-label','預覽'+o.title);img.alt=o.title;img.loading='lazy';img.decoding='async';img.src=o.poster;
    art.append(img,el('span','ug-play'));
    const star=button('','ug-fav',()=>{likes.has(o.id)?likes.delete(o.id):likes.add(o.id);save();paint()});

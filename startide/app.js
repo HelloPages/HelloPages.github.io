@@ -1,5 +1,5 @@
 import {icon} from './lib/icons.js';
-import {createScene,loadPicture,clamp,rect,geometry,toImage,intersect} from './lib/compositor.js';
+import {createScene,loadPicture,clamp,rect,geometry,toImage,intersect} from './lib/compositor.js?v=37';
 import {styles,effects,compose,dimensions} from './lib/plan.js';
 import {prepareKoi} from './lib/koi.js';
 import {works,favorites,saveFavorites} from './lib/storage.js';
@@ -105,12 +105,19 @@ window.addEventListener('resize',()=>{if(autoFit&&studio.open){const [w,h]=devic
 function overlays(){
  const out=$('zoneOverlay');out.replaceChildren();
  const box=(z,c,label)=>{if(!z)return;const n=document.createElement('div');n.className='box '+c;Object.assign(n.style,{left:z.x*100+'%',top:z.y*100+'%',width:z.w*100+'%',height:z.h*100+'%'});n.textContent=label;out.append(n)};
- if(tab==='spacing'){s.zones.forEach(z=>box(z,'','留白'));box(geo?.face,'face','護臉')}
+ if(tab==='spacing'){
+   for(const z of s.zones){
+     const shared=geo?.face&&intersect(z,geo.face);
+     if(shared&&shared.w*shared.h>=.8*z.w*z.h)continue;
+     box(z,'',shared?'':'留白');
+   }
+   box(geo?.face,'face','護臉');
+ }
  if(tab==='animation'&&['sea','koi'].includes(s.effect))box(geo?.water,'water','水面');
  if(press?.r)box(press.r,drawMode,'');
  $('frame').style.cursor=drawMode?'crosshair':'move';
  for(const name of ['Zone','Face','Water'])$('draw'+name).classList.toggle('active',drawMode===name.toLowerCase());
- $('faceNote').textContent=(s?.face||cur?.face)?'已保護臉部，拖動構圖時保護區會跟著移動。':'有人物時，可以手動圈選臉部來避開特效。';
+ $('faceNote').textContent=(s?.face||cur?.face)?'護臉區保留原圖，不套用留白柔化或動態特效。':'有人物時，可以手動圈選臉部來避開特效。';
 }
 for(const id of ['zoom','strength','softness','detail'])$(id).oninput=()=>{s[id]=+$(id).value;$(id).nextElementSibling.value=s[id]+'%';refresh()};
 function zoom(v){s.dx=s.dy=0;$('zoom').value=v;$('zoom').oninput()}
@@ -136,7 +143,7 @@ frame.onpointerup=e=>{
  if(press?.id!==e.pointerId)return;const r=press.r;press=null;
  if(!drawMode)return;
  if(!r||r.w<.035||r.h<.035){overlays();return say('請拖曳框選較大的範圍')}
- if(drawMode==='zone'){if(s.zones.length>=4)return say('最多可設定4個留白區');s.zones.push(r);zoneButtons()}
+ if(drawMode==='zone'){const shared=geo.face&&intersect(r,geo.face);if(shared&&shared.w*shared.h>=.8*r.w*r.h){drawMode='';overlays();return say('這裡已經護臉，不需要再加留白。')}if(s.zones.length>=4)return say('最多可設定4個留白區');s.zones.push(r);zoneButtons()}
  else{const z=toImage(r,geo.crop);if(!z)return say('請框選圖片內的區域');s[drawMode]=z;if(drawMode==='water'){
    if(cur.blob){
      confirmedPond=s.pond=false;
@@ -387,7 +394,7 @@ async function downloadLegacyMotion(item,button){
   }
 }
 
-import {mountGallery} from './gallery.js?v=36';
+import {mountGallery} from './gallery.js?v=38';
 const labelFX = {snow:'飄雪',rain:'細雨',water:'水面波光',underwater:'海底光影',aurora:'極光',mist:'薄霧',stars:'星空',fireflies:'螢火蟲',embers:'火光',petals:'花瓣'};
 const cdn = name => asset('4k/'+name);
 let grid, editions=[];
