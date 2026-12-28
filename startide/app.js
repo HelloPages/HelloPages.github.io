@@ -20,12 +20,12 @@ $('close').onclick=()=>sheet.close();sheet.onclose=()=>{controller?.abort();$('s
 const defaults=()=>({zoom:100,dx:0,dy:0,detail:40,softness:67,strength:84,zones:[],face:null,water:null});
 const selection=()=>data.find(x=>x.id===37)||data[0];
 const device=()=>{const normalize=n=>round(n*devicePixelRatio);let a=normalize(screen.width||innerWidth),b=normalize(screen.height||innerHeight);const f=min(1,Math.sqrt(16000000/(a*b)),7680/max(a,b));return [max(240,round(a*f)),max(240,round(b*f))]};
-const presets=()=>[['此裝置',...device()],['手機',1080,2400],['高解析手機',1440,3120],['摺疊外屏',968,2376],['摺疊內屏',2152,2076],['平板',2048,2732],['寬螢幕',2560,1600],['直式4K',2160,3840],['方形',2048,2048]];
+const presets=()=>[['此裝置',...device()],...(cur&&valid(cur.width,cur.height)?[['原圖',cur.width,cur.height]]:[]),['手機',1080,2400],['高解析手機',1440,3120],['摺疊外屏',968,2376],['摺疊內屏',2152,2076],['平板',2048,2732],['寬螢幕',2560,1600],['直式4K',2160,3840],['方形',2048,2048]];
 function valid(w,h){return [w,h].every(n=>Number.isInteger(n)&&n>=240&&n<=7680)&&w*h<=16800000&&max(w/h,h/w)<=3.5}
 function syncSize(){
  $('width').value=s.width;$('height').value=s.height;
  document.querySelector('.devices').replaceChildren(...presets().map(([label,w,h],i)=>{const b=cta(label,()=>resizeTo(w,h,i===0),i===0?autoFit:!autoFit&&s.width===w&&s.height===h);b.innerHTML+='<small>'+w+' × '+h+'</small>';return b}));
- $('deviceInfo').textContent=autoFit?'依螢幕與像素密度估算。展開或旋轉時會重新計算，可手動修正。':'可輸入自訂尺寸。內外螢幕請分別匯出，各自保留一份。';
+ $('deviceInfo').textContent=autoFit?'依螢幕與像素密度估算。展開或旋轉時會重新計算，可手動修正。':s.width===cur?.width&&s.height===cur?.height?'完整顯示原圖。選擇此裝置可預覽手機滿版裁切。':'可輸入自訂尺寸。內外螢幕請分別匯出，各自保留一份。';
  $('sizeLabel').textContent=s.width+' × '+s.height;
  $('cost').textContent='生成1張會使用OpenAI付費額度。原圖'+dimensions(s.width,s.height).replace('x',' × ')+'，後製至'+s.width+' × '+s.height+'。';
 }
@@ -68,14 +68,15 @@ function selectTab(key){
  tab=key;drawMode='';Object.keys(panes).forEach(k=>$(k).hidden=k!==key);$('tabs').replaceChildren(...Object.entries(panes).map(([k,title])=>cta(title,()=>selectTab(k),k===key)));
  $('fields').scrollTop=0;overlays();
 }
-function loadSceneSettings(item){
- const [width,height]=device();autoFit=!item.settings;
+function loadSceneSettings(item,showOriginal=false){
+ const original=showOriginal&&valid(item.width,item.height);
+ const [width,height]=original?[item.width,item.height]:device();autoFit=!original&&!item.settings;
  s=item.settings?structuredClone(item.settings):{...defaults(),width,height,effect:item.effect};
  for(const id of ['zoom','strength','softness','detail']){const el=$(id);el.value=s[id];el.nextElementSibling.value=s[id]+'%'}
  $('aiEffect').value=['sea','koi'].includes(s.effect)?s.effect:item.effect||'mist';
  syncSize();zoneButtons();effectButtons();
 }
-async function openItem(item,pane='composition',ai=false){
+async function openItem(item,pane='composition',ai=false,showOriginal=false){
  if(!item)return;
  const seq=++rev;playing=true;nowSec=0;playIcon($('run'),true);
  $('mock').hidden=true;$('mockBtn').classList.remove('active');$('stage').classList.remove('expanded');$('full').classList.remove('active');
@@ -87,7 +88,7 @@ async function openItem(item,pane='composition',ai=false){
   pic=im;cur=item;storedId=item.saved?item.id:null;currentWork=item.source||null;generated=item.blob||null;
   confirmedPond=!!(item.settings?.pond||item.water&&(item.originalEffect||item.effect)==='koi');edited=false;
   $('studioTitle').textContent=ai?'AI創作':cur.title;
-  loadSceneSettings(cur);if(ai){$('aiEffect').value='snow';$('prompt').value='';$('style').value='anime'}
+  loadSceneSettings(cur,showOriginal);if(ai){$('aiEffect').value='snow';$('prompt').value='';$('style').value='anime'}
   selectTab(pane);if(!studio.open)studio.showModal();refresh();
  }catch(e){say(e.message)}
 }
@@ -428,7 +429,9 @@ function library(){
  };drawList('saved');
 }
 async function start(){
- const fresh=fetch(asset('4k/manifest.json'),{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]);
+ const version=new URL(location.href).searchParams.get('stage');
+ const manifest=asset('4k/manifest.json')+(/^\d{1,5}$/.test(version)?'?stage='+version:'');
+ const fresh=fetch(manifest,{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]);
  const items=await fetch(asset('catalog.json')).then(r=>r.json());
  for(const e of items){e.src=asset(e.src);e.thumb=asset(e.thumb)}
  data=items;
@@ -436,7 +439,7 @@ async function start(){
  const file=/^\d{2}(?:-phone)?\.(?:mp4|jpg|webp)$/;
  editions=Array.isArray(live)?live.filter(x=>x&&/^\d{2}$/.test(x.id)&&[x.poster,x.preview,x.video,x.still].every(n=>file.test(n))):[];
  grid=await mountGallery($('unifiedGallery'),{
-  items:rows(),openEditor:item=>openItem(item.original),downloadMotion:downloadLegacyMotion,openHelp:help,
+  items:rows(),openEditor:item=>openItem(item.original,'composition',false,true),downloadMotion:downloadLegacyMotion,openHelp:help,
   openCreator:()=>openItem(selection(),'creation',true),openLibrary:library,openImport:()=>$('pick').click(),
   likes,save:()=>saveFavorites(likes)
  });
