@@ -397,14 +397,15 @@ async function downloadLegacyMotion(item,button){
 
 import {mountGallery} from './gallery.js?v=38';
 const labelFX = {snow:'飄雪',rain:'細雨',water:'水面波光',underwater:'海底光影',aurora:'極光',mist:'薄霧',stars:'星空',fireflies:'螢火蟲',embers:'火光',petals:'花瓣'};
-const cdn = name => asset('4k/'+name);
+// The replacement keeps its filename. Version all four assets together.
+const cdn = (name, bytes) => asset('4k/'+name)+(Number.isSafeInteger(bytes)?'?rev='+bytes:'');
 let grid, editions=[];
 function rows(){
  const movies=editions.map(e=>{
   const id=Number(e.id),portrait=id<=10 || id>=31;
   return {id:'st'+e.id,title:e.title,fx:labelFX[e.fx],category:portrait?'人物':'風景與創意',
     tags:[...(id>=31?['雙時鐘']:[]),'4K60',labelFX[e.fx]],keywords:[e.title,portrait?'人物 女生':'風景 創意',e.fx,labelFX[e.fx],id>=31?'雙時鐘 手機直式':'','4K60',e.id].join(' '),
-    still:cdn(e.still),poster:cdn(e.poster),preview:cdn(e.preview),video:cdn(e.video),bytes:e.bytes};
+    still:cdn(e.still,e.bytes),poster:cdn(e.poster,e.bytes),preview:cdn(e.preview,e.bytes),video:cdn(e.video,e.bytes),bytes:e.bytes};
  });
  const classic=data.map(o=>({id:o.id,title:o.title,category:o.face?'人物':'風景與創意',tags:[o.category,effects[o.effect]],keywords:[o.category,effects[o.effect],o.effect].join(' '),poster:o.thumb,still:o.src,video:o.id===1?asset('lotus-pond.mp4'):null,original:o,fx:effects[o.effect]}));
  const key=o=>Number(o.id)>=31?Number(o.id)-31:5+Number(o.id);

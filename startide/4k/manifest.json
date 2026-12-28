@@ -10,6 +10,16 @@
   "still": "02.webp"
  },
  {
+  "id": "03",
+  "title": "電光慢拍",
+  "fx": "rain",
+  "bytes": 19803408,
+  "video": "03.mp4",
+  "poster": "03.jpg",
+  "preview": "03-phone.mp4",
+  "still": "03.webp"
+ },
+ {
   "id": "05",
   "title": "緋羽弦月",
   "fx": "petals",
@@ -28,6 +38,16 @@
   "poster": "06.jpg",
   "preview": "06-phone.mp4",
   "still": "06.webp"
+ },
+ {
+  "id": "08",
+  "title": "虹橋掠影",
+  "fx": "stars",
+  "bytes": 5605038,
+  "video": "08.mp4",
+  "poster": "08.jpg",
+  "preview": "08-phone.mp4",
+  "still": "08.webp"
  },
  {
   "id": "09",
@@ -240,6 +260,26 @@
   "still": "30.webp"
  },
  {
+  "id": "31",
+  "title": "桃風流蘇",
+  "fx": "petals",
+  "bytes": 10159924,
+  "video": "31.mp4",
+  "poster": "31.jpg",
+  "preview": "31-phone.mp4",
+  "still": "31.webp"
+ },
+ {
+  "id": "32",
+  "title": "樹海風鈴",
+  "fx": "mist",
+  "bytes": 7943023,
+  "video": "32.mp4",
+  "poster": "32.jpg",
+  "preview": "32-phone.mp4",
+  "still": "32.webp"
+ },
+ {
   "id": "33",
   "title": "月面失重",
   "fx": "stars",
@@ -248,5 +288,15 @@
   "poster": "33.jpg",
   "preview": "33-phone.mp4",
   "still": "33.webp"
+ },
+ {
+  "id": "35",
+  "title": "極光夢潛",
+  "fx": "aurora",
+  "bytes": 9507495,
+  "video": "35.mp4",
+  "poster": "35.jpg",
+  "preview": "35-phone.mp4",
+  "still": "35.webp"
  }
 ]
