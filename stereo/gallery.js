@@ -450,11 +450,51 @@ characters.forEach(([id,title,english,color,copy,labels],i)=>{
    e.note.textContent='已暫停 · 拖動時間軸看每個角度';
   };
  }
- if(data?.test&&data?.downloadReady){
-  const link4k=document.createElement('a');
-  link4k.className='download';link4k.href=data.master;
-  link4k.download=english.replaceAll(' ','-')+'-2160x3840-60fps.mp4';link4k.textContent='下載4K60測試片 ↓';
-  $('.detail',a).appendChild(link4k);
+ if(data?.test){
+  const button=document.createElement('button');
+  button.className='download';button.textContent='下載4K60測試片 ↓';
+  const file=data.master.split('/')[1].split('-')[0];
+  const [n,bytes,digest]=({"golden": [21, 16413192, "d7d816a92fd8f84f21076d7cb382e396d9c29b84660e5ad3ec08ffc5fe7fa235"], "rebound": [26, 20205811, "f86a2e724bd4a8321b25567ca781abb6fe80804d04341211a838c710f54cd693"]})[file];
+  button.onclick=async()=>{
+   if(button.disabled)return;
+   button.disabled=true;
+   button.textContent='準備下載…';
+   const parts=new Array(n);
+   let k=0,done=0,failed=false;
+   async function receive(){
+    while(k<n&&!failed){
+     const i=k++;
+     for(let trial=0;trial<3;trial++){
+      try{
+       const r=await fetch('videos/uhd/'+file+'-'+two(i)+'.bin',{cache:trial?'reload':'default'});
+       if(!r.ok)throw Error('download');
+       const part=await r.arrayBuffer();
+       if(part.byteLength!==Math.min(790000,bytes-i*790000))throw Error('length');
+       parts[i]=part;done+=part.byteLength;
+       if(!failed)button.textContent='下載中 '+Math.floor(100*done/bytes)+'%';
+       break
+      }catch(err){if(trial===2)throw err}
+     }
+    }
+   }
+   try{
+    await Promise.all([receive(),receive(),receive()]);
+    const video=new Blob(parts,{type:'video/mp4'});
+    if(video.size!==bytes)throw Error('length');
+    if(crypto.subtle){
+     const check=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await video.arrayBuffer()))).map(v=>v.toString(16).padStart(2,'0')).join('');
+     if(check!==digest)throw Error('integrity')
+    }
+    const fileURL=URL.createObjectURL(video);
+    const save=document.createElement('a');
+    save.download=file+'-2160x3840-60fps.mp4';save.href=fileURL;
+    document.body.appendChild(save);save.click();save.remove();
+    setTimeout(()=>URL.revokeObjectURL(fileURL),90000);
+    button.textContent='再次下載4K60 ↓'
+   }catch(err){failed=true;button.textContent='重試下載4K60 ↓'}
+   finally{button.disabled=false}
+  };
+  $('.detail',a).appendChild(button);
  }
  e.canvas.entry=e;entries.push(e);gallery.appendChild(a);
  $$('.mode',a).forEach((t,k)=>t.onclick=()=>setSheet(e,k===0));bind(e);turn(e,0);e.manual=false;resize.observe(e.canvas);observer.observe(e.canvas);if(data)autoplay.observe(e.canvas);

@@ -219,3 +219,7 @@ h1 sup{vertical-align:top;font:700 15px/1.9 ui-monospace,monospace;color:var(--a
 .large .nextFilm{display:none}
 @media(max-width:740px){.detail .nextFilm{align-self:flex-end}.detail .download+.nextFilm{margin-top:-44px}.large .timeline{margin-inline:8px}}
 @media(max-height:540px) and (orientation:landscape){.large .timeline{display:none}}
+
+.detail button.download{background:transparent;border:none;cursor:pointer;padding:0;text-align:left;margin:0;color:var(--color);font-size:14px}
+.detail button.download:disabled{cursor:progress;opacity:.85}
+.large .detail button.download{display:none}
