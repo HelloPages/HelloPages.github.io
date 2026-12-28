@@ -50,6 +50,16 @@
   "still": "06.webp"
  },
  {
+  "id": "07",
+  "title": "柑橘飛輪",
+  "fx": "petals",
+  "bytes": 11350767,
+  "video": "07.mp4",
+  "poster": "07.jpg",
+  "preview": "07-phone.mp4",
+  "still": "07.webp"
+ },
+ {
   "id": "08",
   "title": "虹橋掠影",
   "fx": "stars",
