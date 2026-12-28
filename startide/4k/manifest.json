@@ -7,7 +7,7 @@
   "video": "01.mp4",
   "poster": "01.jpg",
   "preview": "01-phone.mp4",
-  "fit": "01-fit.mp4"
+  "still": "01.webp"
  },
  {
   "id": "06",
@@ -17,7 +17,7 @@
   "video": "06.mp4",
   "poster": "06.jpg",
   "preview": "06-phone.mp4",
-  "fit": "06-fit.mp4"
+  "still": "06.webp"
  },
  {
   "id": "07",
@@ -27,7 +27,7 @@
   "video": "07.mp4",
   "poster": "07.jpg",
   "preview": "07-phone.mp4",
-  "fit": "07-fit.mp4"
+  "still": "07.webp"
  },
  {
   "id": "08",
@@ -37,7 +37,7 @@
   "video": "08.mp4",
   "poster": "08.jpg",
   "preview": "08-phone.mp4",
-  "fit": "08-fit.mp4"
+  "still": "08.webp"
  },
  {
   "id": "09",
@@ -47,7 +47,7 @@
   "video": "09.mp4",
   "poster": "09.jpg",
   "preview": "09-phone.mp4",
-  "fit": "09-fit.mp4"
+  "still": "09.webp"
  },
  {
   "id": "10",
@@ -57,7 +57,7 @@
   "video": "10.mp4",
   "poster": "10.jpg",
   "preview": "10-phone.mp4",
-  "fit": "10-fit.mp4"
+  "still": "10.webp"
  },
  {
   "id": "11",
@@ -66,7 +66,8 @@
   "bytes": 16550046,
   "video": "11.mp4",
   "poster": "11.jpg",
-  "preview": "11-phone.mp4"
+  "preview": "11-phone.mp4",
+  "still": "11.webp"
  },
  {
   "id": "12",
@@ -75,7 +76,8 @@
   "bytes": 16291381,
   "video": "12.mp4",
   "poster": "12.jpg",
-  "preview": "12-phone.mp4"
+  "preview": "12-phone.mp4",
+  "still": "12.webp"
  },
  {
   "id": "13",
@@ -84,7 +86,8 @@
   "bytes": 7840619,
   "video": "13.mp4",
   "poster": "13.jpg",
-  "preview": "13-phone.mp4"
+  "preview": "13-phone.mp4",
+  "still": "13.webp"
  },
  {
   "id": "26",
@@ -93,6 +96,7 @@
   "bytes": 15498853,
   "video": "26.mp4",
   "poster": "26.jpg",
-  "preview": "26-phone.mp4"
+  "preview": "26-phone.mp4",
+  "still": "26.webp"
  }
 ]

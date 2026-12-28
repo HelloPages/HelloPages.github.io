@@ -8,82 +8,17 @@ const asset=path=>new URL(path.replace(/^\//,''),import.meta.url).href;
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)], round=Math.round, min=Math.min,max=Math.max;
 const escape=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const cta=(s,act,active=false)=>{const b=document.createElement('button');b.textContent=s;b.onclick=act;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));return b};
-const gallery=$('gallery'),studio=$('studio'),sheet=$('sheet'),heart=icon('heart'),likes=favorites();
-let data=[],local=[],section='home',filter='全部',take=15,hi=0,active=true,hero=null,heroImage=null,heroTimer=0,visible=true,heroSeq=0;
+const studio=$('studio'),sheet=$('sheet'),likes=favorites();
+let data=[],local=[];
 let cur,s,pic,tab,playing=true,drawMode='',press,geo,exporting=false,rev=0,nowSec=0,toastTimer=0,storedId=null,generated=null;
 let currentWork=null,edited=false,autoFit=false,confirmedPond=false,controller,assetURL,videoImport=null;
-const scene=createScene($('art')),banner=createScene($('heroArt'));
-const titles={home:'探索圖庫',favorites:'我的收藏',works:'我的作品',ai:'AI創作'};
-const navs=[['home','home'],['favorites','heart'],['works','folder'],['ai','spark']];
+const scene=createScene($('art'));
 all('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
-all('nav').forEach(n=>n.innerHTML=navs.map(([k,v])=>'<button data-go="'+k+'">'+icon(v)+titles[k]+'</button>').join(''));
 function say(msg,time=3300){clearTimeout(toastTimer);const el=$('toast');(sheet.open?sheet:studio.open?studio:document.body).append(el);el.textContent=msg;el.hidden=false;toastTimer=setTimeout(()=>el.hidden=true,time)}
 function modal(title,html){$('sheetTitle').textContent=title;$('sheetBody').innerHTML=html;if(!sheet.open)sheet.showModal()}
 $('close').onclick=()=>sheet.close();sheet.onclose=()=>{controller?.abort();$('sheetBody').replaceChildren();if(assetURL){URL.revokeObjectURL(assetURL);assetURL=null}};
 const defaults=()=>({zoom:100,dx:0,dy:0,detail:40,softness:67,strength:84,zones:[],face:null,water:null});
-const feature=[37,110,60,1,41];
-const featuredOrder=[1,24,110,29,38,59,78,105,99,284,60,20,5,37,14,40,113,41,13,75,34,25,55,17,36,58];
-const selection=()=>data.find(x=>x.id===feature[hi]);
-function liked(b,id){const on=likes.has(id);b.classList.toggle('liked',on);b.innerHTML=on?icon('heart',true):heart;b.setAttribute('aria-label',on?'取消收藏':'收藏');b.ariaPressed=String(on);b.onclick=()=>{on?likes.delete(id):likes.add(id);saveFavorites(likes);liked(b,id);if(id===hero?.id&&b!==$('heroSave'))liked($('heroSave'),id);if(section==='favorites'||b===$('heroSave'))cards();say(on?'已取消收藏':'已加入我的收藏',1600)}}
-function paintHero(){
- if(!heroImage||!hero||$('hero').hidden)return;
- const box=$('hero').getBoundingClientRect(),w=round(min(1560,box.width*min(2,devicePixelRatio))),h=round(w*box.height/box.width);
- if(!w||!h)return;
- const state={...defaults(),effect:hero.effect,strength:91};
- if(hero.id===1){state.dy=.06;state.zoom=102}
- const b=geometry(hero,state,w,h).crop;
- if(b.w>1.02&&hero.id!==1)state.dx=(w/h>1.2?.72:.62)-.5;
- if(hero.id===110&&b.w>1.02)state.dx=-.14;
- if(b.h>1.02&&hero.id!==1)state.dy=(.39-clamp(hero.focus[1],.33,.56));
- banner.compose(hero,state,heroImage,w,h);banner.draw(heroTimer);
-}
-async function featureAt(i){
- hi=(i+feature.length)%feature.length;
- const entry=selection(),serial=++heroSeq;
- try{
-   const image=await loadPicture(entry.thumb);if(entry.effect==='koi')await prepareKoi();if(serial!==heroSeq)return;
-   hero=entry;heroImage=image;heroTimer=0;$('heroTitle').textContent=hero.title;
-   $('heroFx').textContent=effects[hero.effect];$('count').innerHTML='<b>0'+(hi+1)+'</b> / 05';liked($('heroSave'),hero.id);paintHero();
-   if(innerWidth>600||devicePixelRatio>1){const hq=await loadPicture(entry.src);if(serial===heroSeq){heroImage=hq;paintHero()}}
- }catch{say('封面載入失敗，請檢查網路')}
-}
-$('next').onclick=()=>featureAt(hi+1);$('prev').onclick=()=>featureAt(hi-1);$('heroPlay').onclick=()=>{active=!active;playIcon($('heroPlay'),active)};
-$('heroEdit').onclick=()=>openItem(hero);
-let swipe; $('hero').onpointerdown=e=>swipe=e.clientX;$('hero').onpointerup=e=>{if(Math.abs(e.clientX-swipe)>68)featureAt(hi+(swipe>e.clientX?1:-1))};
-new IntersectionObserver(([a])=>visible=a.isIntersecting).observe($('hero'));
-new ResizeObserver(paintHero).observe($('hero'));
-function cards(){
- const list=section==='works'?local:section==='favorites'?[...local,...data].filter(o=>likes.has(o.id)):data;
- const q=$('search').value.toLowerCase().trim();
- const items=list.filter(a=>(filter==='全部'||a.category===filter||effects[a.effect]===filter)&&[a.title,a.category,effects[a.effect]].join(' ').toLowerCase().includes(q));
- $('total').textContent=items.length+'款';gallery.replaceChildren();$('more').replaceChildren();
- if(!items.length){gallery.innerHTML='<div class="empty">'+icon(section==='favorites'?'heart':'home')+'<p>'+(q||filter!=='全部'?'找不到符合條件的作品':section==='works'?'從圖庫製作、匯入圖片，或用AI創作第一款桌布。':'點選桌布上的愛心，就能在這裡找到它。')+'</p></div>';gallery.firstElementChild.append(cta('回到圖庫',()=>go('home')));return}
- for(const item of items.slice(0,take)){
-   const a=document.createElement('article');a.className='card';
-   const b=cta('',()=>openItem(item));b.className='thumb';b.setAttribute('aria-label','製作'+item.title);
-   const image=new Image();image.loading='lazy';image.alt=item.title;image.src=item.thumb;
-   image.style.objectPosition=(item.focus[0]*100)+'% '+(item.focus[1]*100)+'%';b.append(image);
-   const tag=document.createElement('span');tag.className='tag';tag.innerHTML=icon(item.effect==='none'?'home':'wave')+escape(item.clip?'影片':effects[item.effect]);b.append(tag);
-   const star=cta('',null);star.className='glass';liked(star,item.id);
-   const caption=document.createElement('div');caption.className='caption';caption.append(cta(item.title,()=>openItem(item)));
-   if(section==='works'){
-    const remove=cta('',()=>removeWork(item));remove.innerHTML=icon('trash');remove.ariaLabel='移除'+item.title;caption.append(remove);
-   }else{const g=document.createElement('small');g.textContent=item.category;caption.append(g)}
-   a.append(b,star,caption);gallery.append(a);
- }
- if(items.length>take){const more=cta('顯示更多',()=>{take+=15;cards()});more.className='outline';$('more').append(more)}
-}
-function filters(){
- $('filters').replaceChildren(...['全部','旅行','東方','夜景','清新','幻想','飄雪','細雨','水面波光','玻璃水滴','錦鯉池'].map(t=>cta(t,()=>{filter=t;take=15;filters();cards()},filter===t)));
-}
-function go(k){
- if(k==='ai'){openItem(selection(),'creation',true);return}
- section=k;filter='全部';take=15;$('hero').hidden=k!=='home';$('sectionTitle').textContent=titles[k];$('search').value='';$('searchBox').hidden=true;
- $('filters').hidden=k==='works';$('localNote').hidden=k!=='works';all('nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===k));filters();cards();window.scrollTo(0,0);if(k==='home')paintHero();
-}
-all('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-$('find').onclick=()=>{$('searchBox').hidden=!$('searchBox').hidden;if(!$('searchBox').hidden)$('search').focus();else{$('search').value='';cards()}};
-$('search').oninput=()=>{take=15;cards()};
+const selection=()=>data.find(x=>x.id===37)||data[0];
 const device=()=>{const normalize=n=>round(n*devicePixelRatio);let a=normalize(screen.width||innerWidth),b=normalize(screen.height||innerHeight);const f=min(1,Math.sqrt(16000000/(a*b)),7680/max(a,b));return [max(240,round(a*f)),max(240,round(b*f))]};
 const presets=()=>[['此裝置',...device()],['手機',1080,2400],['高解析手機',1440,3120],['摺疊外屏',968,2376],['摺疊內屏',2152,2076],['平板',2048,2732],['寬螢幕',2560,1600],['直式4K',2160,3840],['方形',2048,2048]];
 function valid(w,h){return [w,h].every(n=>Number.isInteger(n)&&n>=240&&n<=7680)&&w*h<=16800000&&max(w/h,h/w)<=3.5}
@@ -228,7 +163,7 @@ let last=0;function loop(t){
  requestAnimationFrame(loop);if(document.hidden||sheet.open||exporting||t-last<39)return;
  const dt=min(.15,(t-last)/1000);last=t;
  if(studio.open&&pic&&playing){nowSec=(nowSec+dt)%12;if(videoImport&&videoImport.readyState>=2){geo=scene.compose(cur,s,pic,$('art').width,$('art').height)}scene.draw(nowSec)}
- else if(!studio.open&&active&&heroImage&&visible){heroTimer=(heroTimer+dt)%12;banner.draw(heroTimer)}
+
 }
 requestAnimationFrame(loop);
 const asBlob=(el,type='image/png')=>new Promise((ok,no)=>el.toBlob(v=>v?ok(v):no(Error('影像太大，請降低輸出尺寸')),type,.94));
@@ -260,7 +195,7 @@ async function entryFrom(file,title,eff='none',kind='匯入'){
   return entry;
  }finally{URL.revokeObjectURL(src)}
 }
-$('upload').onclick=()=>$('pick').click();
+
 $('pick').onchange=async e=>{
  const files=[...e.target.files];e.target.value='';if(!files.length)return;let n=0,lastId;
  for(const f of files){try{
@@ -324,12 +259,8 @@ $('generate').onclick=async()=>{
 const phoneGuide='<ol><li>下載影片，從手機相簿開啟。</li><li>點選更多選項，找"設為桌布"。</li><li>依系統提供的選項選擇主畫面或鎖定畫面，再確認套用。</li></ol>'+
  '<p>部分手機只支援鎖定畫面，或只接受圖片。若沒有影片桌布選項，可改用PNG。網頁播放只在頁面開啟時運作，無法接管系統桌面。</p>';
 function help(){
- modal('免安裝使用桌布',
-   '<h3>在網頁上播放</h3><p>點選作品，按預覽下方的"全螢幕"即可循環播放。輕觸畫面回到製作室。</p>'+
-   '<h3>在手機上套用</h3>'+phoneGuide+
-   '<a href="'+asset('lotus-pond.mp4')+'" download="lotus-pond.mp4" class="primary wide">下載範例影片　楓影蓮池 · 12秒</a>');
+ modal('下載與套用','<p>點封面預覽。靜態會下載原尺寸圖片，動態會下載影片。部分舊作品會先在手機製作影片，請保留網頁直到完成。</p>'+phoneGuide+'<p>匯入與自製作品只存在這個瀏覽器。換機前請先下載保存。</p><p>原畫經Real-ESRGAN與<a href="https://huggingface.co/HerRei/localsr-models">LocalSR</a>雙模型融合、裁切及縮放。LocalSR作者為Hermes Reisner，採用<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。</p>');
 }
-$('help').onclick=help;$('info').onclick=()=>modal('作品與隱私','<p>星澤圖庫採用Sam Motion原創作品及新製荷池底圖。所有動態均在你的裝置上運算。部分原畫曾以Real-ESRGAN和<a href="https://huggingface.co/HerRei/localsr-models" target="_blank" rel="noopener">LocalSR（Hermes Reisner，CC BY 4.0）</a>升頻，網站另以WebP編碼及取景。</p><p>匯入與收藏保存在本機。使用AI生成時，描述、尺寸和留白區域會送至OpenAI。網站不會自動上傳你的照片。本站不記錄金鑰或生成原圖，請自行儲存成品。</p><button class="primary wide" id="openHelp">如何套用到手機</button>')||($('openHelp').onclick=help);
 function filmDims(){
  const cap=min(1,3840/max(s.width,s.height),Math.sqrt(8294400/(s.width*s.height)));
  return [s.width,s.height].map(v=>max(2,Math.floor(v*cap/2)*2));
@@ -369,30 +300,141 @@ async function renderOut(video,sz){
    const {recordLoop}=await import('./lib/movie.js');
    file=await recordLoop({canvas,render,signal,onProgress:n=>{if(!signal.aborted){$('progress').value=n;$('pct').textContent=round(n*100)+'%'}}});
   }else{out.draw(nowSec);file={blob:await asBlob(canvas),ext:'png'}}
-  if(!signal.aborted)downloadLink(file.blob,file.ext,sz);
+  if(!signal.aborted){downloadLink(file.blob,file.ext,sz);$('file').click()}
  }catch(e){if(!signal.aborted)modal('無法匯出','<p>'+escape(e.message)+'</p><p>可改用較小尺寸，或在最新版Chrome重試。</p>')}
  finally{out.destroy();canvas.width=1;exporting=false;controller=null;lock?.release().catch(()=>{});if(videoImport&&playing)videoImport.play().catch(()=>{});refresh()}
 }
 $('export').onclick=()=>{
  if(!s||!pic||exporting)return;
- const dims=filmDims(),small=dims.map(v=>max(2,round(v*min(1,1280/max(...dims))/2)*2));
+ const dims=filmDims();
  const isClip=!!cur.clip||s.effect!=='none'&&s.strength>0;
  const missing=s.strength>0&&['sea','koi'].includes(s.effect)&&(!geo.water||s.zones.some(z=>{const i=intersect(z,geo.water);return i&&i.w*i.h>.85*geo.water.w*geo.water.h}));
  if(missing)return say('水面在畫面外或被留白遮住，請調整取景。');
- modal('匯出桌布',(isClip?'<p>12秒循環 · 24fps · 無聲。依瀏覽器支援輸出MP4或WebM。'+(cur.clip?'原影片重複或截取至12秒，建議使用原本可循環的素材。':'')+'</p><button id="movie" class="primary wide">動態影片　'+dims.join(' × ')+'</button>'+(dims[1]!==small[1]?'<button id="quick" class="outline wide">輕量影片　'+small.join(' × ')+'</button>':''):'<p>目前沒有開啟動態。可回到動態頁選擇特效。</p>')+'<button class="outline wide" id="png">靜態原比例PNG　'+s.width+' × '+s.height+'</button>');
- $('png').onclick=()=>renderOut(false,[s.width,s.height]);if(isClip)$('movie').onclick=()=>renderOut(true,dims);if($('quick'))$('quick').onclick=()=>renderOut(true,small);
+ modal('下載桌布','<button id="png" class="outline wide">下載靜態</button>'+(isClip?'<button id="movie" class="primary wide">下載動態</button>':''));
+ $('png').onclick=()=>renderOut(false,[s.width,s.height]);if(isClip)$('movie').onclick=()=>renderOut(true,dims);
 };
+// Integrate this fragment after the existing compositor imports in app.js.
+// It deliberately uses the original catalog item and never opens the editor.
+const legacyMotionJobs=new WeakMap();
+
+async function downloadLegacyMotion(item,button){
+  const original=item?.original||item;
+  if(!original||!button)return;
+  if(legacyMotionJobs.has(button))return;
+  const existing=original.clip||/\.mp4(?:$|[?#])/i.test(String(original.src||''));
+  if(existing){
+    button.title='此作品已有MP4';
+    button.setAttribute('aria-label','此作品已有MP4');
+    return;
+  }
+  const priorText=button.textContent;
+  const priorDisabled=button.disabled;
+  const job={cancelled:false};
+  legacyMotionJobs.set(button,job);
+  const setStatus=(text,progress)=>{
+    button.textContent=text;
+    button.setAttribute('aria-busy',progress<1?'true':'false');
+    if(progress>=0)button.style.setProperty('--download-progress',(progress*100).toFixed(1)+'%');
+  };
+  const safeName=String(original.title||'star-tide-motion').replace(/[^a-zA-Z0-9\u3400-\u9FFF]+/g,'_').replace(/^_+|_+$/g,'')||'star-tide-motion';
+  let url,scene;
+  try{
+    button.disabled=true;
+    setStatus('準備中 0%',0);
+    if(typeof createScene!=='function'||typeof loadPicture!=='function')throw Error('動態引擎尚未載入，請重新整理後再試');
+    if(typeof VideoEncoder==='undefined'&&typeof MediaRecorder==='undefined')throw Error('此裝置不支援影片輸出，請改用最新版Chrome或Safari');
+    if(original.effect==="koi")await prepareKoi();
+    const picture=await loadPicture(original.src);
+    const sourceWidth=original.width||picture.naturalWidth;
+    const sourceHeight=original.height||picture.naturalHeight;
+    if(!sourceWidth||!sourceHeight)throw Error('原畫尺寸無效，無法輸出動態');
+    const scale=Math.min(1,3840/Math.max(sourceWidth,sourceHeight),Math.sqrt(8294400/(sourceWidth*sourceHeight)));
+    const width=Math.max(2,Math.floor(sourceWidth*scale/2)*2);
+    const height=Math.max(2,Math.floor(sourceHeight*scale/2)*2);
+    const settings={
+      zoom:100,dx:0,dy:0,detail:original.settings?.detail??40,softness:original.settings?.softness??67,
+      strength:original.settings?.strength??84,zones:structuredClone(original.settings?.zones||[]),
+      face:original.settings?.face||original.face||null,water:original.settings?.water||original.water||null,
+      effect:original.settings?.effect||original.originalEffect||original.effect||'none',width,height
+    };
+    const canvas=document.createElement('canvas');
+    scene=createScene(canvas);
+    scene.compose({...original,width:sourceWidth,height:sourceHeight},settings,picture,width,height,true);
+    const render=async time=>scene.draw(time);
+    setStatus('製作中 0%',0);
+    const {recordLoop}=await import('./lib/movie.js');
+    const file=await recordLoop({canvas,render,fps:24,duration:12,onProgress:n=>setStatus('製作中 '+Math.round(n*100)+'%',n)});
+    const extension=file.ext||(/mp4/i.test(file.blob?.type||'')?'mp4':'webm');
+    url=URL.createObjectURL(file.blob);
+    const anchor=document.createElement('a');
+    anchor.href=url;anchor.download=safeName+'.'+extension;anchor.rel='noopener';
+    document.body.append(anchor);anchor.click();anchor.remove();
+    setStatus(extension==='mp4'?'已下載MP4':'已下載WebM（此裝置僅支援WebM）',1);
+    button.title=extension==='mp4'?'已下載MP4循環影片':'已下載WebM循環影片，此裝置未提供MP4編碼器';
+    setTimeout(()=>{if(button.textContent.startsWith('已下載')){button.textContent=priorText;button.style.removeProperty('--download-progress')}},4200);
+  }catch(error){
+    const message=error?.name==='AbortError'?'已取消':(error?.message||'影片輸出失敗');
+    button.textContent='下載失敗，重試';
+    say(message,5200);button.title=message;
+    button.setAttribute('aria-label',message);
+  }finally{
+    scene?.destroy?.();
+    if(url)setTimeout(()=>URL.revokeObjectURL(url),60000);
+    try{button.disabled=priorDisabled}catch{}
+    button.removeAttribute('aria-busy');
+    legacyMotionJobs.delete(button);
+    job.cancelled=true;
+  }
+}
+
+import {mountGallery} from './gallery.js?v=36';
+const labelFX = {snow:'飄雪',rain:'細雨',water:'水面波光',underwater:'海底光影',aurora:'極光',mist:'薄霧',stars:'星空',fireflies:'螢火蟲',embers:'火光',petals:'花瓣'};
+const cdn = name => asset('4k/'+name);
+let grid, editions=[];
+function rows(){
+ const movies=editions.map(e=>{
+  const id=Number(e.id),portrait=id<=10 || id>=31;
+  return {id:'st'+e.id,title:e.title,fx:labelFX[e.fx],category:portrait?'人物':'風景與創意',
+    tags:[...(id>=31?['雙時鐘']:[]),'4K60',labelFX[e.fx]],keywords:[e.title,portrait?'人物 女生':'風景 創意',e.fx,labelFX[e.fx],id>=31?'雙時鐘 手機直式':'','4K60',e.id].join(' '),
+    still:cdn(e.still),poster:cdn(e.poster),preview:cdn(e.preview),video:cdn(e.video),bytes:e.bytes};
+ });
+ const classic=data.map(o=>({id:o.id,title:o.title,category:o.face?'人物':'風景與創意',tags:[o.category,effects[o.effect]],keywords:[o.category,effects[o.effect],o.effect].join(' '),poster:o.thumb,still:o.src,video:o.id===1?asset('lotus-pond.mp4'):null,original:o,fx:effects[o.effect]}));
+ const key=o=>Number(o.id)>=31?Number(o.id)-31:5+Number(o.id);
+
+ movies.sort((a,b)=>key({id:a.id.slice(2)})-key({id:b.id.slice(2)}));
+ return [...movies,...classic];
+}
+function cards(){grid?.refresh(rows())}
+function go(){cards()}
+function library(){
+ const drawList=mode=>{
+   const list=mode==='saved'?local:rows().filter(o=>likes.has(o.id));
+   modal('我的圖庫','<div id="myTabs" class="choices"></div><div id="myGrid" class="my-grid"></div>');
+   const bar=$('myTabs'),target=$('myGrid');
+   bar.append(cta('我的作品',()=>drawList('saved'),mode==='saved'),cta('我的收藏',()=>drawList('likes'),mode==='likes'),cta('匯入',()=>{sheet.close();$('pick').click()}));
+   if(!list.length){target.textContent=mode==='saved'?'這裡會顯示你匯入和儲存的作品。':'點圖庫封面右上角的愛心，就能在這裡找到作品。';return}
+   for(const o of list){
+     const el=document.createElement('div'),btn=cta(o.title,()=>{sheet.close();if(mode==='saved')openItem(o);else grid.preview(o)});
+     const img=new Image();img.src=o.thumb||o.poster;img.alt='';img.loading='lazy';btn.prepend(img);el.append(btn);
+     el.append(cta(mode==='saved'?'移除':'取消收藏',()=>{if(mode==='saved')removeWork(o);else{likes.delete(o.id);saveFavorites(likes);cards();drawList('likes')}}));target.append(el);
+   }
+ };drawList('saved');
+}
 async function start(){
+ const fresh=fetch(asset('4k/manifest.json'),{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]);
  const items=await fetch(asset('catalog.json')).then(r=>r.json());
  for(const e of items){e.src=asset(e.src);e.thumb=asset(e.thumb)}
- const rank=id=>featuredOrder.includes(id)?featuredOrder.indexOf(id):200+id;
- data=items.sort((a,b)=>rank(a.id)-rank(b.id));
- // A slow catalog must not reset a tab or search the visitor has already selected.
- if(section==='home'&&filter==='全部'&&$('searchBox').hidden)go('home');
- else cards();
- featureAt(0);
- readWorks().then(cards).catch(()=>{});
+ data=items;
+ const live=await fresh;
+ const file=/^\d{2}(?:-phone)?\.(?:mp4|jpg|webp)$/;
+ editions=Array.isArray(live)?live.filter(x=>x&&/^\d{2}$/.test(x.id)&&[x.poster,x.preview,x.video,x.still].every(n=>file.test(n))):[];
+ grid=await mountGallery($('unifiedGallery'),{
+  items:rows(),openEditor:item=>openItem(item.original),downloadMotion:downloadLegacyMotion,openHelp:help,
+  openCreator:()=>openItem(selection(),'creation',true),openLibrary:library,openImport:()=>$('pick').click(),
+  likes,save:()=>saveFavorites(likes)
+ });
+ readWorks().catch(()=>{});
  config=standalone?{owner:false,byok:true}:await fetch('/api/config').then(r=>r.json()).catch(()=>({owner:false,byok:false}));
- options($('auth'),{...(config.owner?{owner:'站主額度'}:{}),...(config.byok?{personal:'自己的OpenAI金鑰'}:{})});auth()
+ options($('auth'),{...(config.owner?{owner:'站主額度'}:{}),...(config.byok?{personal:'自己的OpenAI金鑰'}:{})});auth();
 }
 start().catch(()=>say('圖庫載入失敗，請重新整理',6000));

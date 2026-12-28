@@ -4,37 +4,13 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' blob: https://api.openai.com">
 <meta name="referrer" content="no-referrer">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0e14"><meta name="description" content="為手機、摺疊機和平板設計專屬動態桌布。調整留白、預覽動態，下載12秒循環影片。">
+<meta name="theme-color" content="#0b0e14"><meta name="description" content="搜尋桌布、預覽動態，直接下載原尺寸圖片或循環影片。">
 <title>星澤 · 動態桌布</title><link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./style.css">
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app.js?v=36"></script>
+<link rel="stylesheet" href="./gallery.css?v=36">
 </head>
 <body>
-<header>
-  <button class="brand" data-go="home"><img src="./mark.svg" width="40" height="40" alt=""><b>星澤</b><span>STAR TIDE</span></button>
-  <nav class="desktop"></nav>
-  <div class="headtools"><button class="quiet" id="help" aria-label="套用教學"><i data-icon="device"></i>套用教學</button><button class="primary" data-go="ai"><i data-icon="spark"></i>AI創作</button></div>
-</header>
-<main>
-  <a href="./4k/" style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;margin:0 0 15px;border:1px solid #355555;border-radius:16px;color:#a9eee1;background:#11242a;text-decoration:none;font-weight:600;font-size:15px"><span>流光三十景 · 4K60手機桌布</span><span>下載 ↗</span></a>
-  <section id="hero" aria-label="精選動態桌布">
-    <canvas id="heroArt"></canvas><div class="shade"></div>
-    <div class="heroText"><div class="kicker"><i data-icon="wave"></i> 精選動態<span></span><small id="heroFx"></small></div>
-    <h1 id="heroTitle"></h1>
-    <div class="actions"><button class="primary" id="heroEdit">製作這款<i data-icon="arrow"></i></button>
-    <button class="glass" id="heroSave" aria-label="收藏"></button></div></div>
-    <div class="pager"><button class="glass" id="prev" aria-label="上一款"><i data-icon="left"></i></button><span id="count"></span><button class="glass" id="next" aria-label="下一款"><i data-icon="right"></i></button></div>
-    <button class="glass" id="heroPlay" aria-label="暫停動畫"><i data-icon="pause"></i></button>
-  </section>
-  <div class="sectionTop"><h2 id="sectionTitle">探索圖庫</h2><span id="total"></span><div class="push"></div>
-    <button class="quiet" id="upload"><i data-icon="upload"></i>匯入</button>
-    <button id="find" aria-label="搜尋圖庫"><i data-icon="search"></i></button></div>
-  <div id="searchBox" hidden><input type="search" id="search" placeholder="搜尋名稱、動態或風格" aria-label="搜尋名稱、動態或風格"></div>
-  <div class="rail" id="filters"></div>
-  <div id="localNote" hidden>個人作品只保存在此瀏覽器。清除網站資料前，請先下載想保留的作品。</div>
-  <div id="gallery" aria-live="polite"></div><div id="more"></div>
-  <footer>星澤動態桌布 <span>·</span> <button id="info">作品與隱私</button></footer>
-</main>
-<nav class="mobile"></nav>
+<div id="unifiedGallery" aria-label="星澤桌布圖庫"></div>
 <input type="file" id="pick" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple hidden>
 <dialog id="studio" aria-label="製作桌布">
  <div class="bar"><button id="back" aria-label="返回圖庫"><i data-icon="left"></i></button><h2 id="studioTitle">製作桌布</h2><button class="quiet" id="save"><i data-icon="bookmark"></i>儲存</button><button class="primary" id="export">匯出<i data-icon="down"></i></button></div>
